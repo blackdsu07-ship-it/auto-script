@@ -1,0 +1,4 @@
+streamlit>=1.37
+playwright>=1.44
+pandas
+streamlit-image-coordinates>=0.1.9
