@@ -401,6 +401,10 @@ with tab_rec:
         else:
             err = Path(rec["err"]).read_text(errors="ignore")[-1500:] if Path(rec["err"]).exists() else ""
             st.error("Nothing was recorded." + (f"\n\n```\n{err}\n```" if err else ""))
+            if "error while loading shared libraries" in err:
+                st.warning("Chromium is downloaded but this server is missing Linux libraries, and `packages.txt` was not "
+                           "applied. Check it sits in the repo root and reboot/redeploy the app (open **Diagnose browser** "
+                           "in the sidebar for details), or deploy with the included Dockerfile.")
             if "Executable doesn't exist" in err:
                 st.warning("Chromium isn't installed on this machine: open **Browser setup** in the sidebar and press Install Chromium.")
 
