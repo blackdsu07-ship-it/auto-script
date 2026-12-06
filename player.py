@@ -84,7 +84,15 @@ def main():
             launch["channel"] = "chrome"
         if args.headless and args.browser == "chromium":
             launch["args"] = SERVER_ARGS
-        browser = getattr(p, args.browser).launch(**launch)
+        try:
+            browser = getattr(p, args.browser).launch(**launch)
+        except Exception as exc:
+            if "channel" in launch and "is not found" in str(exc):
+                # Google Chrome isn't installed here (typical on servers): use the bundled Chromium
+                launch.pop("channel")
+                browser = getattr(p, args.browser).launch(**launch)
+            else:
+                raise
         ctx_kw = {"viewport": {"width": 1366, "height": 850}} if args.headless else {"no_viewport": True}
         if args.storage_in and os.path.exists(args.storage_in):
             ctx_kw["storage_state"] = args.storage_in
