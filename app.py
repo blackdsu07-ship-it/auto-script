@@ -301,6 +301,28 @@ with st.sidebar:
             st.code((res.stdout + res.stderr)[-1500:] or "done")
             ensure_chromium.clear()
             st.caption("Missing Linux libraries? On a server use the Dockerfile, or run `playwright install-deps` as root.")
+    with st.expander("Diagnose browser"):
+        if st.button("Run diagnosis"):
+            cwd = Path.cwd()
+            lines = [f"working dir: {cwd}",
+                     f"packages.txt in working dir: {(cwd / 'packages.txt').exists()}",
+                     f"packages.txt next to app.py: {(BASE / 'packages.txt').exists()}"]
+            exes = sorted(Path.home().glob(".cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"))
+            if exes:
+                try:
+                    out = subprocess.run(["ldd", str(exes[0])], capture_output=True, text=True, timeout=30).stdout
+                    missing = [ln.split()[0] for ln in out.splitlines() if "not found" in ln]
+                    lines.append("missing libraries: " + (", ".join(missing) if missing else "none"))
+                except Exception as exc:
+                    lines.append(f"ldd failed: {exc}")
+            else:
+                lines.append("Chromium not downloaded yet")
+            try:
+                dp = subprocess.run(["dpkg", "-s", "libglib2.0-0"], capture_output=True, text=True, timeout=10)
+                lines.append("libglib2.0-0 installed: " + str("Status: install ok installed" in dp.stdout))
+            except Exception:
+                pass
+            st.code("\n".join(lines))
     st.write(f"**Current:** `{ss.script['name']}` · {len(ss.script['steps'])} steps")
     if not playwright_ok():
         st.error("Playwright is not installed.\n\n`pip install -r requirements.txt`\n\n`playwright install chromium`")
