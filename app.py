@@ -518,6 +518,7 @@ with tab_play:
     headless = p2.checkbox("Headless (no window)", True if remote else False, disabled=playing or remote,
                            help="Always on in server mode (there is no screen).")
     chrome = p3.checkbox("Use installed Google Chrome", False, disabled=playing or remote or browser != "chromium")
+    chrome = chrome and not remote and browser == "chromium"  # server mode always uses the bundled Chromium
     stop_err = p4.checkbox("Stop on first failure", True, disabled=playing)
     q1, q2, q3, q4 = st.columns(4)
     timeout = q1.number_input("Wait per step (s)", 1, 300, 15, disabled=playing,
@@ -557,7 +558,7 @@ with tab_play:
                 cmd.append("--headless")
             if remote:
                 cmd += ["--live-shot", str(run_dir / "live.jpg")]
-            if chrome and browser == "chromium":
+            if chrome:
                 cmd.append("--chrome")
             if idle:
                 cmd.append("--networkidle")
