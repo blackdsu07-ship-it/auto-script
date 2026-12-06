@@ -393,7 +393,14 @@ def main():
             launch["channel"] = "chrome"
         if args.headless:
             launch["args"] = SERVER_ARGS
-        browser = p.chromium.launch(**launch)
+        try:
+            browser = p.chromium.launch(**launch)
+        except Exception as exc:
+            if "channel" in launch and "is not found" in str(exc):
+                launch.pop("channel")
+                browser = p.chromium.launch(**launch)
+            else:
+                raise
         ctx_kw = {"no_viewport": True} if not args.headless else {"viewport": {"width": 1280, "height": 800}}
         if args.storage_in and os.path.exists(args.storage_in):
             ctx_kw["storage_state"] = args.storage_in
