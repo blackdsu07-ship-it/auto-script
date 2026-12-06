@@ -285,10 +285,15 @@ with st.sidebar:
         except Exception as exc:
             st.error(f"Not a valid script: {exc}")
     st.divider()
-    remote = st.toggle("Server mode (browser shown in this page)", value=default_remote(), key="remote",
+    no_display = default_remote()
+    remote = st.toggle("Server mode (browser shown in this page)", value=no_display, key="remote",
+                       disabled=no_display,
                        help="Turn on when Streamlit runs on a server / cloud / Docker. The browser runs headless "
                             "there and you control it by clicking the picture. Turn off to use a normal browser window "
                             "on your own PC.")
+    remote = remote or no_display  # a machine without a screen can only run server mode
+    if no_display:
+        st.caption("No screen detected on this machine, so server mode is always on.")
     if remote:
         with st.spinner("First start: installing Chromium (about a minute)…"):
             install_log = ensure_chromium()
