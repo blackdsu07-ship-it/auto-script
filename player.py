@@ -50,6 +50,9 @@ def main():
         except OSError:
             pass
 
+    if not args.headless and sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        args.headless = True  # no screen on this machine: a visible window is impossible
+
     run_dir = Path(args.run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     log_f = open(args.log, "a", encoding="utf-8", buffering=1)
