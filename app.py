@@ -233,6 +233,17 @@ def live_view(rec):
                  button="right" if mode == "Right-click" else "left", alt=mode == "Text check")
 
 
+@st.cache_resource(show_spinner=False)
+def ensure_chromium() -> str:
+    """Download Chromium once per server start (no-op when it is already there)."""
+    try:
+        res = subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"],
+                             capture_output=True, text=True, timeout=600)
+        return (res.stdout + res.stderr)[-1500:]
+    except Exception as exc:
+        return f"install failed: {exc}"
+
+
 def playwright_ok() -> bool:
     try:
         import playwright  # noqa: F401
@@ -278,6 +289,9 @@ with st.sidebar:
                        help="Turn on when Streamlit runs on a server / cloud / Docker. The browser runs headless "
                             "there and you control it by clicking the picture. Turn off to use a normal browser window "
                             "on your own PC.")
+    if remote:
+        with st.spinner("First start: installing Chromium (about a minute)…"):
+            install_log = ensure_chromium()
     with st.expander("Browser setup"):
         st.caption("If recording fails with “Executable doesn't exist”, install Chromium here.")
         if st.button("Install Chromium"):
@@ -285,6 +299,7 @@ with st.sidebar:
                 res = subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"],
                                      capture_output=True, text=True)
             st.code((res.stdout + res.stderr)[-1500:] or "done")
+            ensure_chromium.clear()
             st.caption("Missing Linux libraries? On a server use the Dockerfile, or run `playwright install-deps` as root.")
     st.write(f"**Current:** `{ss.script['name']}` · {len(ss.script['steps'])} steps")
     if not playwright_ok():
